@@ -1,0 +1,8 @@
+# macOS
+.DS_Store
+# Python
+__pycache__/
+*.py[cod]
+# 构建产物：.app 与安装包不进仓库，随 Releases 分发
+/Magpie 隧道.app/
+/dist/

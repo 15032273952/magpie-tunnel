@@ -1,0 +1,74 @@
+Magpie 隧道 1.1 · 安装与使用说明
+==================================
+
+用途：把本机 127.0.0.1:<端口> 临时映射成一个 https://*.trycloudflare.com
+公网地址，方便出门在外访问家里的服务（OpenAI 兼容接口 /v1 也一并给出）。
+
+==================================
+一、系统要求
+==================================
+- macOS 11 或更高（Intel 与 Apple 芯片都可）。
+- 一台装有 tkinter 的 Python 3。推荐从 python.org 装官方版本（自带 tkinter）。
+  系统自带 python3 也能用，但会有一条 Tk 已废弃的警告。
+- 苹果芯片机器如果用自带的 arm64 cloudflared，要求 macOS 13 以上；
+  低于 13 时应用会自动改用 x86_64 版（需要 Rosetta 2）。
+
+==================================
+二、安装
+==================================
+方式 A（DMG）：
+  1. 双击打开 DMG。
+  2. 把「Magpie 隧道」拖进「应用程序」文件夹。
+  3. 推出 DMG。
+
+方式 B（PKG）：
+  双击 magpie-tunnel-1.1.pkg，按提示安装到「应用程序」。
+
+本应用没有 Apple 开发者签名，首次打开会被 Gatekeeper 拦下：
+  - 右键点「Magpie 隧道」→「打开」→ 再点「打开」；或
+  - 打开「系统设置 → 隐私与安全性」，点「仍要打开」。
+如果还是打不开，在终端执行：
+  xattr -dr com.apple.quarantine "/Applications/Magpie 隧道.app"
+
+==================================
+三、使用
+==================================
+1. 先确认本机服务已经起来，并且 magpie 里已开启网关密钥（地址是公开的！）。
+2. 打开「Magpie 隧道」，填写本地端口，点「启动隧道」。
+3. 等状态变成「隧道运行中」，复制公网地址。
+   - OpenAI 兼容：用给出的 /v1 地址
+   - Anthropic：用给出的原地址
+4. 用完点「停止」。退出应用会一并关闭隧道。
+
+命令行版（在应用包内）：
+  python3 "/Applications/Magpie 隧道.app/Contents/Resources/magpie_tunnel_mac.py" \
+      --port 8080 --minutes 30
+  --check 只体检环境，不联网。
+  --cloudflared 可手动指定 cloudflared 路径。
+
+==================================
+四、常见问题
+==================================
+- 公网地址返回 502：本机端口上没有服务，先把服务起来。
+- 提示「已有隧道在运行」：另开了一个窗口/命令行。停掉它，或
+  删除 ~/Library/Application Support/magpie-tunnel/lock。
+- 双击毫无反应：多半是没装带 tkinter 的 Python 3，装 python.org 版即可；
+  也可以先在终端运行应用包里的 py 文件看报错。
+
+==================================
+五、卸载
+==================================
+1. 退出应用，把「Magpie 隧道.app」拖进废纸篓。
+2. 可选：rm -rf "$HOME/Library/Application Support/magpie-tunnel"
+
+状态、日志都只写在 ~/Library/Application Support/magpie-tunnel，
+不写注册表、不开机自启、不采集任何信息。
+
+1.1 版变更
+- .app 改成自包含：脚本、二进制都在应用包内，可以单独拷到任何目录。
+- 状态目录移到 ~/Library/Application Support/magpie-tunnel，避免
+  /Applications 下无写权限的问题。
+- 新增跨进程锁，GUI 和命令行不会同时开两条隧道；残留锁按 PID 自动回收。
+- 探测 cloudflared 改到后台线程，启动不再卡界面；选中第一个可用后就停。
+- 启动前会提醒端口没有服务；支持 SIGTERM 优雅停止；新增 --version。
+- Info.plist 最低系统改为 11.0，启动器 universal2 并带 PATH 回退。
