@@ -118,6 +118,21 @@ productbuild --distribution ../packaging/distribution.xml --package-path . magpi
 - 桌面版外观在启动时检测一次，系统切换深浅色后需要重开窗口。
 - 只有一个隧道实例：命令行和桌面版共用同一把锁，不会同时开两个公网入口。
 
+
+## 协作与拉取
+
+```bash
+git clone https://github.com/15032273952/magpie-tunnel.git
+cd magpie-tunnel
+python3 magpie_tunnel_mac.py --check     # 只体检环境，不联网、不开隧道
+```
+
+- 主分支 `main`；CLI 与桌面版共用同一个 `Tunnel` 类，改核心逻辑只动 `magpie_tunnel_mac.py`。
+- 改完 Python 或 `bin/launcher.c` 后跑 `sh build_app.sh` 重建 `.app`，再跑 `sh fix_perms.sh` 校验权限与签名。
+- 提交前跑一遍 `python3 -m unittest discover -s tests`（24 个离线用例，不联网）。
+- 两个 cloudflared 二进制随仓库分发：`cloudflared` 是 x86_64/2025.4.0（兼容 macOS 12），`cloudflared-arm64` 是 arm64/2026.12.0（要求 macOS 15+）。别混用架构。
+- 欢迎提 issue / PR；涉及公钥地址、密钥、凭据的内容请勿提交。
+
 ## 许可
 
 [MIT](LICENSE)。内置的 `cloudflared` 二进制版权归 Cloudflare, Inc. 所有，按其许可证分发。
