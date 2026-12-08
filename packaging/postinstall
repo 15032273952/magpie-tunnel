@@ -1,0 +1,4 @@
+#!/bin/bash
+APP="/Applications/Magpie 隧道.app"
+xattr -dr com.apple.quarantine "$APP" 2>/dev/null || true
+exit 0
