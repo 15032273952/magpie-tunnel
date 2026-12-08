@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.pyc
+
+# macOS
+.DS_Store
+
+# 运行时状态（停止时会自动清理，但别提交）
+tunnel-state/
+
+# 大二进制：cloudflared 官方下载产物与 Windows 版 exe
+bin/cloudflared
+bin/cloudflared-arm64
+bin/archive/
+magpie-tunnel.exe
+
+# 归档区（Windows 版 exe、被取代的旧脚本及其备份）
+archive/
+
+# .app 里由 build_app.sh 生成的部分（源码在 bin/launcher.c 和两个 .py）
+Magpie 隧道.app/Contents/MacOS/launcher
+Magpie 隧道.app/Contents/Resources/bin/
+Magpie 隧道.app/Contents/Resources/*.py
+Magpie 隧道.app/Contents/_CodeSignature/
+
+# 工具自己的数据
+.workbuddy/
+.workbuddy-ai/
